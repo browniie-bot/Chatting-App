@@ -4,7 +4,7 @@ require("dotenv").config();
 const stripe = require("stripe")(process.env.STRIPE_API);
 
 exports.getPrices = async (req, res) => {
-  const prices = await stripe.prices.list({
+  const prices = await stripe.prices.list(undefined, {
     apiKey: process.env.STRIPE_API,
   });
   return res.status(200).json({ msg: "fetched prices from stripe", prices });
@@ -18,7 +18,7 @@ exports.createSession = async (req, res, next) => {
     const session = await stripe.checkout.sessions.create(
       {
         mode: "subscription",
-        payment_method_types: ["card"],
+        allowed_payment_method_types: ["card"],
         line_items: [
           {
             price: req.body.priceId,
@@ -83,7 +83,7 @@ exports.fetchMySubscription = async (req, res, next) => {
 };
 
 exports.cancelSubscription = async (req, res, next) => {
-  const deleted = await stripe.subscriptions.del(
+  const deleted = await stripe.subscriptions.cancel(
     "sub_1LaL0wI6kIxt8pjLuJaZkUf1"
   );
   res.json({ msg: "Subscription canceled", deleted });
